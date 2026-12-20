@@ -1,0 +1,91 @@
+{
+  "description": "Live widgets missing from Order follow it, sorted by id; ids in Order without a widget are skipped.",
+  "monitor": "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}",
+  "dpi": 96,
+  "trayLeft": 2400,
+  "registry": {
+    "order": [
+      "gone.widget",
+      "tsprnay.barograph"
+    ],
+    "spaces": {
+      "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": 800
+    },
+    "widgets": {
+      "tsprnay.barograph": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 160,
+            "min": 48
+          }
+        }
+      },
+      "example.zeta": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 50
+          }
+        }
+      },
+      "example.alpha": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 60,
+            "min": 30
+          }
+        }
+      },
+      "example-2.alpha": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 40
+          }
+        }
+      }
+    }
+  },
+  "expect": {
+    "live": [
+      "tsprnay.barograph",
+      "example-2.alpha",
+      "example.alpha",
+      "example.zeta"
+    ],
+    "leader": "tsprnay.barograph",
+    "slots": [
+      {
+        "id": "tsprnay.barograph",
+        "offset": 4,
+        "width": 160,
+        "left": 2236,
+        "right": 2396
+      },
+      {
+        "id": "example-2.alpha",
+        "offset": 168,
+        "width": 40,
+        "left": 2192,
+        "right": 2232
+      },
+      {
+        "id": "example.alpha",
+        "offset": 212,
+        "width": 60,
+        "left": 2128,
+        "right": 2188
+      },
+      {
+        "id": "example.zeta",
+        "offset": 276,
+        "width": 50,
+        "left": 2074,
+        "right": 2124
+      }
+    ],
+    "squeezed": []
+  }
+}

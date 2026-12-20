@@ -1,0 +1,1127 @@
+{
+  "description": "Only the first 64 live widgets are laid out.",
+  "monitor": "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}",
+  "dpi": 96,
+  "trayLeft": 2400,
+  "registry": {
+    "spaces": {
+      "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": 2000
+    },
+    "widgets": {
+      "example.w00": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w01": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w02": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w03": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w04": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w05": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w06": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w07": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w08": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w09": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w10": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w11": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w12": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w13": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w14": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w15": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w16": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w17": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w18": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w19": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w20": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w21": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w22": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w23": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w24": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w25": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w26": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w27": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w28": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w29": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w30": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w31": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w32": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w33": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w34": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w35": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w36": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w37": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w38": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w39": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w40": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w41": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w42": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w43": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w44": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w45": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w46": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w47": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w48": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w49": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w50": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w51": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w52": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w53": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w54": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w55": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w56": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w57": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w58": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w59": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w60": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w61": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w62": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w63": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w64": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      },
+      "example.w65": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 10,
+            "min": 10
+          }
+        }
+      }
+    }
+  },
+  "expect": {
+    "live": [
+      "example.w00",
+      "example.w01",
+      "example.w02",
+      "example.w03",
+      "example.w04",
+      "example.w05",
+      "example.w06",
+      "example.w07",
+      "example.w08",
+      "example.w09",
+      "example.w10",
+      "example.w11",
+      "example.w12",
+      "example.w13",
+      "example.w14",
+      "example.w15",
+      "example.w16",
+      "example.w17",
+      "example.w18",
+      "example.w19",
+      "example.w20",
+      "example.w21",
+      "example.w22",
+      "example.w23",
+      "example.w24",
+      "example.w25",
+      "example.w26",
+      "example.w27",
+      "example.w28",
+      "example.w29",
+      "example.w30",
+      "example.w31",
+      "example.w32",
+      "example.w33",
+      "example.w34",
+      "example.w35",
+      "example.w36",
+      "example.w37",
+      "example.w38",
+      "example.w39",
+      "example.w40",
+      "example.w41",
+      "example.w42",
+      "example.w43",
+      "example.w44",
+      "example.w45",
+      "example.w46",
+      "example.w47",
+      "example.w48",
+      "example.w49",
+      "example.w50",
+      "example.w51",
+      "example.w52",
+      "example.w53",
+      "example.w54",
+      "example.w55",
+      "example.w56",
+      "example.w57",
+      "example.w58",
+      "example.w59",
+      "example.w60",
+      "example.w61",
+      "example.w62",
+      "example.w63"
+    ],
+    "leader": "example.w00",
+    "slots": [
+      {
+        "id": "example.w00",
+        "offset": 4,
+        "width": 10,
+        "left": 2386,
+        "right": 2396
+      },
+      {
+        "id": "example.w01",
+        "offset": 18,
+        "width": 10,
+        "left": 2372,
+        "right": 2382
+      },
+      {
+        "id": "example.w02",
+        "offset": 32,
+        "width": 10,
+        "left": 2358,
+        "right": 2368
+      },
+      {
+        "id": "example.w03",
+        "offset": 46,
+        "width": 10,
+        "left": 2344,
+        "right": 2354
+      },
+      {
+        "id": "example.w04",
+        "offset": 60,
+        "width": 10,
+        "left": 2330,
+        "right": 2340
+      },
+      {
+        "id": "example.w05",
+        "offset": 74,
+        "width": 10,
+        "left": 2316,
+        "right": 2326
+      },
+      {
+        "id": "example.w06",
+        "offset": 88,
+        "width": 10,
+        "left": 2302,
+        "right": 2312
+      },
+      {
+        "id": "example.w07",
+        "offset": 102,
+        "width": 10,
+        "left": 2288,
+        "right": 2298
+      },
+      {
+        "id": "example.w08",
+        "offset": 116,
+        "width": 10,
+        "left": 2274,
+        "right": 2284
+      },
+      {
+        "id": "example.w09",
+        "offset": 130,
+        "width": 10,
+        "left": 2260,
+        "right": 2270
+      },
+      {
+        "id": "example.w10",
+        "offset": 144,
+        "width": 10,
+        "left": 2246,
+        "right": 2256
+      },
+      {
+        "id": "example.w11",
+        "offset": 158,
+        "width": 10,
+        "left": 2232,
+        "right": 2242
+      },
+      {
+        "id": "example.w12",
+        "offset": 172,
+        "width": 10,
+        "left": 2218,
+        "right": 2228
+      },
+      {
+        "id": "example.w13",
+        "offset": 186,
+        "width": 10,
+        "left": 2204,
+        "right": 2214
+      },
+      {
+        "id": "example.w14",
+        "offset": 200,
+        "width": 10,
+        "left": 2190,
+        "right": 2200
+      },
+      {
+        "id": "example.w15",
+        "offset": 214,
+        "width": 10,
+        "left": 2176,
+        "right": 2186
+      },
+      {
+        "id": "example.w16",
+        "offset": 228,
+        "width": 10,
+        "left": 2162,
+        "right": 2172
+      },
+      {
+        "id": "example.w17",
+        "offset": 242,
+        "width": 10,
+        "left": 2148,
+        "right": 2158
+      },
+      {
+        "id": "example.w18",
+        "offset": 256,
+        "width": 10,
+        "left": 2134,
+        "right": 2144
+      },
+      {
+        "id": "example.w19",
+        "offset": 270,
+        "width": 10,
+        "left": 2120,
+        "right": 2130
+      },
+      {
+        "id": "example.w20",
+        "offset": 284,
+        "width": 10,
+        "left": 2106,
+        "right": 2116
+      },
+      {
+        "id": "example.w21",
+        "offset": 298,
+        "width": 10,
+        "left": 2092,
+        "right": 2102
+      },
+      {
+        "id": "example.w22",
+        "offset": 312,
+        "width": 10,
+        "left": 2078,
+        "right": 2088
+      },
+      {
+        "id": "example.w23",
+        "offset": 326,
+        "width": 10,
+        "left": 2064,
+        "right": 2074
+      },
+      {
+        "id": "example.w24",
+        "offset": 340,
+        "width": 10,
+        "left": 2050,
+        "right": 2060
+      },
+      {
+        "id": "example.w25",
+        "offset": 354,
+        "width": 10,
+        "left": 2036,
+        "right": 2046
+      },
+      {
+        "id": "example.w26",
+        "offset": 368,
+        "width": 10,
+        "left": 2022,
+        "right": 2032
+      },
+      {
+        "id": "example.w27",
+        "offset": 382,
+        "width": 10,
+        "left": 2008,
+        "right": 2018
+      },
+      {
+        "id": "example.w28",
+        "offset": 396,
+        "width": 10,
+        "left": 1994,
+        "right": 2004
+      },
+      {
+        "id": "example.w29",
+        "offset": 410,
+        "width": 10,
+        "left": 1980,
+        "right": 1990
+      },
+      {
+        "id": "example.w30",
+        "offset": 424,
+        "width": 10,
+        "left": 1966,
+        "right": 1976
+      },
+      {
+        "id": "example.w31",
+        "offset": 438,
+        "width": 10,
+        "left": 1952,
+        "right": 1962
+      },
+      {
+        "id": "example.w32",
+        "offset": 452,
+        "width": 10,
+        "left": 1938,
+        "right": 1948
+      },
+      {
+        "id": "example.w33",
+        "offset": 466,
+        "width": 10,
+        "left": 1924,
+        "right": 1934
+      },
+      {
+        "id": "example.w34",
+        "offset": 480,
+        "width": 10,
+        "left": 1910,
+        "right": 1920
+      },
+      {
+        "id": "example.w35",
+        "offset": 494,
+        "width": 10,
+        "left": 1896,
+        "right": 1906
+      },
+      {
+        "id": "example.w36",
+        "offset": 508,
+        "width": 10,
+        "left": 1882,
+        "right": 1892
+      },
+      {
+        "id": "example.w37",
+        "offset": 522,
+        "width": 10,
+        "left": 1868,
+        "right": 1878
+      },
+      {
+        "id": "example.w38",
+        "offset": 536,
+        "width": 10,
+        "left": 1854,
+        "right": 1864
+      },
+      {
+        "id": "example.w39",
+        "offset": 550,
+        "width": 10,
+        "left": 1840,
+        "right": 1850
+      },
+      {
+        "id": "example.w40",
+        "offset": 564,
+        "width": 10,
+        "left": 1826,
+        "right": 1836
+      },
+      {
+        "id": "example.w41",
+        "offset": 578,
+        "width": 10,
+        "left": 1812,
+        "right": 1822
+      },
+      {
+        "id": "example.w42",
+        "offset": 592,
+        "width": 10,
+        "left": 1798,
+        "right": 1808
+      },
+      {
+        "id": "example.w43",
+        "offset": 606,
+        "width": 10,
+        "left": 1784,
+        "right": 1794
+      },
+      {
+        "id": "example.w44",
+        "offset": 620,
+        "width": 10,
+        "left": 1770,
+        "right": 1780
+      },
+      {
+        "id": "example.w45",
+        "offset": 634,
+        "width": 10,
+        "left": 1756,
+        "right": 1766
+      },
+      {
+        "id": "example.w46",
+        "offset": 648,
+        "width": 10,
+        "left": 1742,
+        "right": 1752
+      },
+      {
+        "id": "example.w47",
+        "offset": 662,
+        "width": 10,
+        "left": 1728,
+        "right": 1738
+      },
+      {
+        "id": "example.w48",
+        "offset": 676,
+        "width": 10,
+        "left": 1714,
+        "right": 1724
+      },
+      {
+        "id": "example.w49",
+        "offset": 690,
+        "width": 10,
+        "left": 1700,
+        "right": 1710
+      },
+      {
+        "id": "example.w50",
+        "offset": 704,
+        "width": 10,
+        "left": 1686,
+        "right": 1696
+      },
+      {
+        "id": "example.w51",
+        "offset": 718,
+        "width": 10,
+        "left": 1672,
+        "right": 1682
+      },
+      {
+        "id": "example.w52",
+        "offset": 732,
+        "width": 10,
+        "left": 1658,
+        "right": 1668
+      },
+      {
+        "id": "example.w53",
+        "offset": 746,
+        "width": 10,
+        "left": 1644,
+        "right": 1654
+      },
+      {
+        "id": "example.w54",
+        "offset": 760,
+        "width": 10,
+        "left": 1630,
+        "right": 1640
+      },
+      {
+        "id": "example.w55",
+        "offset": 774,
+        "width": 10,
+        "left": 1616,
+        "right": 1626
+      },
+      {
+        "id": "example.w56",
+        "offset": 788,
+        "width": 10,
+        "left": 1602,
+        "right": 1612
+      },
+      {
+        "id": "example.w57",
+        "offset": 802,
+        "width": 10,
+        "left": 1588,
+        "right": 1598
+      },
+      {
+        "id": "example.w58",
+        "offset": 816,
+        "width": 10,
+        "left": 1574,
+        "right": 1584
+      },
+      {
+        "id": "example.w59",
+        "offset": 830,
+        "width": 10,
+        "left": 1560,
+        "right": 1570
+      },
+      {
+        "id": "example.w60",
+        "offset": 844,
+        "width": 10,
+        "left": 1546,
+        "right": 1556
+      },
+      {
+        "id": "example.w61",
+        "offset": 858,
+        "width": 10,
+        "left": 1532,
+        "right": 1542
+      },
+      {
+        "id": "example.w62",
+        "offset": 872,
+        "width": 10,
+        "left": 1518,
+        "right": 1528
+      },
+      {
+        "id": "example.w63",
+        "offset": 886,
+        "width": 10,
+        "left": 1504,
+        "right": 1514
+      }
+    ],
+    "squeezed": []
+  }
+}

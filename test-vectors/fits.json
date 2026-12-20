@@ -1,0 +1,59 @@
+{
+  "description": "There is room for every Want.",
+  "monitor": "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}",
+  "dpi": 96,
+  "trayLeft": 2400,
+  "registry": {
+    "order": [
+      "tsprnay.barograph",
+      "example.clock"
+    ],
+    "spaces": {
+      "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": 600
+    },
+    "widgets": {
+      "tsprnay.barograph": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 160,
+            "min": 48
+          }
+        }
+      },
+      "example.clock": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 120,
+            "min": 80
+          }
+        }
+      }
+    }
+  },
+  "expect": {
+    "live": [
+      "tsprnay.barograph",
+      "example.clock"
+    ],
+    "leader": "tsprnay.barograph",
+    "slots": [
+      {
+        "id": "tsprnay.barograph",
+        "offset": 4,
+        "width": 160,
+        "left": 2236,
+        "right": 2396
+      },
+      {
+        "id": "example.clock",
+        "offset": 168,
+        "width": 120,
+        "left": 2112,
+        "right": 2232
+      }
+    ],
+    "squeezed": []
+  }
+}

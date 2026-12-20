@@ -1,0 +1,77 @@
+{
+  "description": "Shrinking leaves one pixel over, taken from the last widget.",
+  "monitor": "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}",
+  "dpi": 96,
+  "trayLeft": 2400,
+  "registry": {
+    "order": [
+      "tsprnay.barograph",
+      "example.clock",
+      "example.weather"
+    ],
+    "spaces": {
+      "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": 230
+    },
+    "widgets": {
+      "tsprnay.barograph": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 100,
+            "min": 40
+          }
+        }
+      },
+      "example.clock": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 90,
+            "min": 50
+          }
+        }
+      },
+      "example.weather": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 70,
+            "min": 20
+          }
+        }
+      }
+    }
+  },
+  "expect": {
+    "live": [
+      "tsprnay.barograph",
+      "example.clock",
+      "example.weather"
+    ],
+    "leader": "tsprnay.barograph",
+    "slots": [
+      {
+        "id": "tsprnay.barograph",
+        "offset": 4,
+        "width": 82,
+        "left": 2314,
+        "right": 2396
+      },
+      {
+        "id": "example.clock",
+        "offset": 90,
+        "width": 78,
+        "left": 2232,
+        "right": 2310
+      },
+      {
+        "id": "example.weather",
+        "offset": 172,
+        "width": 54,
+        "left": 2174,
+        "right": 2228
+      }
+    ],
+    "squeezed": []
+  }
+}

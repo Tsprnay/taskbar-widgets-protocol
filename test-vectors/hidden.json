@@ -1,0 +1,89 @@
+{
+  "description": "Hidden 1 leaves a widget out; any other Hidden value does not.",
+  "monitor": "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}",
+  "dpi": 96,
+  "trayLeft": 2400,
+  "registry": {
+    "order": [
+      "tsprnay.barograph",
+      "example.clock",
+      "example.weather",
+      "example.notes"
+    ],
+    "spaces": {
+      "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": 600
+    },
+    "widgets": {
+      "tsprnay.barograph": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 160,
+            "min": 48
+          }
+        }
+      },
+      "example.clock": {
+        "alive": true,
+        "hidden": 1,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 120,
+            "min": 80
+          }
+        }
+      },
+      "example.weather": {
+        "alive": true,
+        "hidden": 0,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 100,
+            "min": 60
+          }
+        }
+      },
+      "example.notes": {
+        "alive": true,
+        "hidden": 3,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 70
+          }
+        }
+      }
+    }
+  },
+  "expect": {
+    "live": [
+      "tsprnay.barograph",
+      "example.weather",
+      "example.notes"
+    ],
+    "leader": "tsprnay.barograph",
+    "slots": [
+      {
+        "id": "tsprnay.barograph",
+        "offset": 4,
+        "width": 160,
+        "left": 2236,
+        "right": 2396
+      },
+      {
+        "id": "example.weather",
+        "offset": 168,
+        "width": 100,
+        "left": 2132,
+        "right": 2232
+      },
+      {
+        "id": "example.notes",
+        "offset": 272,
+        "width": 70,
+        "left": 2058,
+        "right": 2128
+      }
+    ],
+    "squeezed": []
+  }
+}

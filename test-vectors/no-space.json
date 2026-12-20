@@ -1,0 +1,44 @@
+{
+  "description": "The monitor has no Space yet: widgets keep their own placement, the leader is known.",
+  "monitor": "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}",
+  "dpi": 96,
+  "trayLeft": 2400,
+  "registry": {
+    "order": [
+      "tsprnay.barograph",
+      "example.clock"
+    ],
+    "spaces": {
+      "display#gsm5b09#5&2a7e10c3&0&uid4359#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": 600
+    },
+    "widgets": {
+      "tsprnay.barograph": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 160,
+            "min": 48
+          }
+        }
+      },
+      "example.clock": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 120,
+            "min": 80
+          }
+        }
+      }
+    }
+  },
+  "expect": {
+    "live": [
+      "tsprnay.barograph",
+      "example.clock"
+    ],
+    "leader": "tsprnay.barograph",
+    "slots": null,
+    "squeezed": []
+  }
+}

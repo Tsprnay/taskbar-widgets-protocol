@@ -1,0 +1,104 @@
+{
+  "description": "Out-of-range and missing values are brought into range; a bad id and a repeated Order entry are ignored.",
+  "monitor": "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}",
+  "dpi": 96,
+  "trayLeft": 2400,
+  "registry": {
+    "order": [
+      "b.two",
+      "a.one",
+      "b.two",
+      "c.three",
+      "Bad.Id"
+    ],
+    "spaces": {
+      "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": 700
+    },
+    "widgets": {
+      "a.one": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 4294967295,
+            "min": 100
+          }
+        }
+      },
+      "b.two": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 300,
+            "min": 700
+          }
+        }
+      },
+      "c.three": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 50,
+            "min": 0
+          }
+        }
+      },
+      "d.four": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 0,
+            "min": 0
+          }
+        }
+      },
+      "e.five": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "min": 20
+          }
+        }
+      },
+      "Bad.Id": {
+        "alive": true,
+        "monitors": {
+          "display#del41a8#5&1c0f2d4b&0&uid4357#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}": {
+            "want": 100
+          }
+        }
+      }
+    }
+  },
+  "expect": {
+    "live": [
+      "b.two",
+      "a.one",
+      "c.three"
+    ],
+    "leader": "b.two",
+    "slots": [
+      {
+        "id": "b.two",
+        "offset": 4,
+        "width": 300,
+        "left": 2096,
+        "right": 2396
+      },
+      {
+        "id": "a.one",
+        "offset": 308,
+        "width": 358,
+        "left": 1734,
+        "right": 2092
+      },
+      {
+        "id": "c.three",
+        "offset": 670,
+        "width": 26,
+        "left": 1704,
+        "right": 1730
+      }
+    ],
+    "squeezed": []
+  }
+}
