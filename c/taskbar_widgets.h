@@ -6,7 +6,7 @@
        #define TASKBAR_WIDGETS_IMPLEMENTATION
        #include "taskbar_widgets.h"
 
-   The implementation is C; the declarations also work from C++. The layout
+   The file builds as C99 and as C++11 or later. The layout
    (tbw_compute and below) is plain C99 and builds anywhere. The rest needs
    Windows and links with user32, advapi32, ole32 and oleaut32; MSVC picks these up by
    itself, MinGW needs -luser32 -ladvapi32 -lole32 -loleaut32.
@@ -137,12 +137,22 @@ extern "C" {
 #endif
 
 #define TBW_MAX_WAIT 63
+#define TBW_MAX_MONITORS 16
 
+typedef struct tbw_width {
+    char monitor[TBW_MAX_MONITOR + 1];
+    uint32_t want, min;
+} tbw_width;
+
+/* widths: what tbw_set_width was given, to write again if the key is deleted. */
 typedef struct tbw_widget {
     char id[TBW_MAX_ID + 1];
     HKEY root, key;
     HANDLE event;
     int armed;
+    ULONGLONG start;
+    tbw_width widths[TBW_MAX_MONITORS];
+    int width_count;
 } tbw_widget;
 
 /* The registry as one widget saw it. Free with tbw_snapshot_free. */
@@ -447,6 +457,17 @@ uint32_t tbw_to_logical(int32_t physical, uint32_t dpi)
 #define REG_NOTIFY_THREAD_AGNOSTIC 0x10000000L
 #endif
 
+/* COM calls and GUID arguments are spelled differently in C and C++. */
+#ifdef __cplusplus
+#define TBW__COM(o, m, ...) (o)->m(__VA_ARGS__)
+#define TBW__RELEASE(o) (o)->Release()
+#define TBW__REF(g) (g)
+#else
+#define TBW__COM(o, m, ...) (o)->lpVtbl->m((o), __VA_ARGS__)
+#define TBW__RELEASE(o) (o)->lpVtbl->Release(o)
+#define TBW__REF(g) (&(g))
+#endif
+
 #define TBW__ROOT L"Software\\TaskbarWidgets\\v1"
 #define TBW__PATH 300
 
@@ -494,31 +515,60 @@ static int tbw__started(HANDLE process, ULONGLONG *t)
     return 1;
 }
 
-int tbw_register(tbw_widget *w, const char *id)
+static LSTATUS tbw__open(const char *id, HKEY *root, HKEY *key)
 {
     WCHAR path[TBW__PATH];
-    ULONGLONG start = 0;
+    LSTATUS st;
+    st = RegCreateKeyExW(HKEY_CURRENT_USER, TBW__ROOT, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, root, NULL);
+    if (st != ERROR_SUCCESS)
+        return st;
+    tbw__wide(path, "Widgets\\", id);
+    st = RegCreateKeyExW(*root, path, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, key, NULL);
+    if (st != ERROR_SUCCESS) {
+        RegCloseKey(*root);
+        *root = 0;
+    }
+    return st;
+}
+
+static LSTATUS tbw__announce(HKEY key, ULONGLONG start)
+{
     DWORD pid = GetCurrentProcessId();
+    /* Started first: a reader that sees the new Pid must also see its start time. */
+    LSTATUS st = tbw__set(key, NULL, L"Started", REG_QWORD, &start, (DWORD)sizeof start);
+    return st != ERROR_SUCCESS ? st : tbw__set(key, NULL, L"Pid", REG_DWORD, &pid, (DWORD)sizeof pid);
+}
+
+static LSTATUS tbw__write_width(HKEY key, const char *monitor, uint32_t want, uint32_t min)
+{
+    WCHAR sub[TBW__PATH];
+    DWORD old_want, old_min, v;
+    LSTATUS st;
+    tbw__wide(sub, "Monitors\\", monitor);
+    if (tbw__dword(key, sub, L"Want", &old_want) && tbw__dword(key, sub, L"Min", &old_min) &&
+        old_want == want && old_min == min)
+        return 0;
+    v = min;
+    st = tbw__set(key, sub, L"Min", REG_DWORD, &v, (DWORD)sizeof v);
+    v = want;
+    return st != ERROR_SUCCESS ? st : tbw__set(key, sub, L"Want", REG_DWORD, &v, (DWORD)sizeof v);
+}
+
+int tbw_register(tbw_widget *w, const char *id)
+{
     LSTATUS st;
     memset(w, 0, sizeof *w);
     if (!tbw_valid_id(id))
         return ERROR_INVALID_PARAMETER;
     memcpy(w->id, id, strlen(id) + 1);
-    st = RegCreateKeyExW(HKEY_CURRENT_USER, TBW__ROOT, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &w->root, NULL);
+    st = tbw__open(id, &w->root, &w->key);
     if (st != ERROR_SUCCESS)
         return st;
-    tbw__wide(path, "Widgets\\", id);
-    st = RegCreateKeyExW(w->root, path, 0, NULL, 0, KEY_READ | KEY_WRITE, NULL, &w->key, NULL);
-    if (st == ERROR_SUCCESS) {
-        w->event = CreateEventW(NULL, FALSE, FALSE, NULL);
-        if (!w->event || !tbw__started(GetCurrentProcess(), &start))
-            st = (LSTATUS)GetLastError();
-    }
-    /* Started first: a reader that sees the new Pid must also see its start time. */
+    w->event = CreateEventW(NULL, FALSE, FALSE, NULL);
+    if (!w->event || !tbw__started(GetCurrentProcess(), &w->start))
+        st = (LSTATUS)GetLastError();
     if (st == ERROR_SUCCESS)
-        st = tbw__set(w->key, NULL, L"Started", REG_QWORD, &start, (DWORD)sizeof start);
-    if (st == ERROR_SUCCESS)
-        st = tbw__set(w->key, NULL, L"Pid", REG_DWORD, &pid, (DWORD)sizeof pid);
+        st = tbw__announce(w->key, w->start);
     if (st != ERROR_SUCCESS) {
         if (w->event)
             CloseHandle(w->event);
@@ -546,11 +596,39 @@ void tbw_unregister(tbw_widget *w)
     memset(w, 0, sizeof *w);
 }
 
+/* Registers again after someone deleted the widget's Pid or the whole key (SPEC.md section 5). */
+static void tbw__restore(tbw_widget *w)
+{
+    HKEY root, key;
+    int i;
+    if (tbw__open(w->id, &root, &key) != ERROR_SUCCESS)
+        return;
+    if (tbw__announce(key, w->start) == ERROR_SUCCESS) {
+        for (i = 0; i < w->width_count; i++)
+            tbw__write_width(key, w->widths[i].monitor, w->widths[i].want, w->widths[i].min);
+        RegCloseKey(w->key);
+        RegCloseKey(w->root);
+        w->root = root;
+        w->key = key;
+        w->armed = 0;
+        return;
+    }
+    RegCloseKey(key);
+    RegCloseKey(root);
+}
+
+static int tbw__width_index(const tbw_widget *w, const char *monitor)
+{
+    int i;
+    for (i = 0; i < w->width_count; i++)
+        if (strcmp(w->widths[i].monitor, monitor) == 0)
+            return i;
+    return -1;
+}
+
 int tbw_set_width(tbw_widget *w, const char *monitor, uint32_t want, uint32_t min)
 {
-    WCHAR sub[TBW__PATH];
-    DWORD old_want, old_min, v;
-    LSTATUS st;
+    int i;
     if (want < 1)
         want = 1;
     if (want > TBW_MAX_WIDTH)
@@ -559,20 +637,25 @@ int tbw_set_width(tbw_widget *w, const char *monitor, uint32_t want, uint32_t mi
         min = want;
     if (min < 1)
         min = 1;
-    tbw__wide(sub, "Monitors\\", monitor);
-    if (tbw__dword(w->key, sub, L"Want", &old_want) && tbw__dword(w->key, sub, L"Min", &old_min) &&
-        old_want == want && old_min == min)
-        return 0;
-    v = min;
-    st = tbw__set(w->key, sub, L"Min", REG_DWORD, &v, (DWORD)sizeof v);
-    v = want;
-    return st != ERROR_SUCCESS ? st : tbw__set(w->key, sub, L"Want", REG_DWORD, &v, (DWORD)sizeof v);
+    i = tbw__width_index(w, monitor);
+    if (i < 0 && w->width_count < TBW_MAX_MONITORS && strlen(monitor) <= TBW_MAX_MONITOR) {
+        i = w->width_count++;
+        memcpy(w->widths[i].monitor, monitor, strlen(monitor) + 1);
+    }
+    if (i >= 0) {
+        w->widths[i].want = want;
+        w->widths[i].min = min;
+    }
+    return tbw__write_width(w->key, monitor, want, min);
 }
 
 int tbw_remove_monitor(tbw_widget *w, const char *monitor)
 {
     WCHAR sub[TBW__PATH];
     LSTATUS st;
+    int i = tbw__width_index(w, monitor);
+    if (i >= 0)
+        w->widths[i] = w->widths[--w->width_count];
     tbw__wide(sub, "Monitors\\", monitor);
     st = RegDeleteTreeW(w->key, sub);
     return st == ERROR_FILE_NOT_FOUND ? 0 : st;
@@ -725,6 +808,8 @@ int tbw_snapshot_read(tbw_widget *w, tbw_snapshot *s)
     HKEY key;
     DWORD i, n, v;
     memset(s, 0, sizeof *s);
+    if (!tbw__dword(w->key, NULL, L"Pid", &v))
+        tbw__restore(w);
     if (!w->armed) {
         DWORD filter = REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_THREAD_AGNOSTIC;
         w->armed = RegNotifyChangeKeyValue(w->root, TRUE, filter, w->event, TRUE) == ERROR_SUCCESS;
@@ -887,7 +972,7 @@ static IUIAutomationCondition *tbw__condition(IUIAutomation *uia, PROPERTYID pro
     V_VT(&v) = VT_BSTR;
     V_BSTR(&v) = SysAllocString(value);
     if (V_BSTR(&v))
-        uia->lpVtbl->CreatePropertyCondition(uia, property, v, &c);
+        TBW__COM(uia, CreatePropertyCondition, property, v, &c);
     VariantClear(&v);
     return c;
 }
@@ -896,11 +981,11 @@ static IUIAutomationCondition *tbw__or(IUIAutomation *uia, IUIAutomationConditio
 {
     IUIAutomationCondition *c = 0;
     if (a && b)
-        uia->lpVtbl->CreateOrCondition(uia, a, b, &c);
+        TBW__COM(uia, CreateOrCondition, a, b, &c);
     if (a)
-        a->lpVtbl->Release(a);
+        TBW__RELEASE(a);
     if (b)
-        b->lpVtbl->Release(b);
+        TBW__RELEASE(b);
     return c;
 }
 
@@ -910,13 +995,13 @@ static int tbw__part(IUIAutomationElementArray *all, int i, RECT *r)
     IUIAutomationElement *e = 0;
     BSTR id = 0;
     int kind = -1;
-    if (FAILED(all->lpVtbl->GetElement(all, i, &e)) || !e)
+    if (FAILED(TBW__COM(all, GetElement, i, &e)) || !e)
         return -1;
-    if (SUCCEEDED(e->lpVtbl->get_CachedBoundingRectangle(e, r)) && SUCCEEDED(e->lpVtbl->get_CachedAutomationId(e, &id)) &&
+    if (SUCCEEDED(TBW__COM(e, get_CachedBoundingRectangle, r)) && SUCCEEDED(TBW__COM(e, get_CachedAutomationId, &id)) &&
         r->right > r->left && r->bottom > r->top)
         kind = id && wcscmp(id, L"SystemTrayIcon") == 0;
     SysFreeString(id);
-    e->lpVtbl->Release(e);
+    TBW__RELEASE(e);
     return kind;
 }
 
@@ -1028,19 +1113,19 @@ static int tbw__client(void)
     if (tbw__uia)
         return 1;
     init = CoInitializeEx(NULL, COINIT_MULTITHREADED);
-    if (FAILED(CoCreateInstance(&tbw__clsid_uia8, NULL, CLSCTX_INPROC_SERVER, &tbw__iid_uia, (void **)&uia)))
+    if (FAILED(CoCreateInstance(TBW__REF(tbw__clsid_uia8), NULL, CLSCTX_INPROC_SERVER, TBW__REF(tbw__iid_uia), (void **)&uia)))
         goto fail;
-    if (SUCCEEDED(uia->lpVtbl->QueryInterface(uia, &tbw__iid_uia2, (void **)&uia2))) {
-        uia2->lpVtbl->put_ConnectionTimeout(uia2, timeout_ms);
-        uia2->lpVtbl->put_TransactionTimeout(uia2, timeout_ms);
-        uia2->lpVtbl->Release(uia2);
+    if (SUCCEEDED(TBW__COM(uia, QueryInterface, TBW__REF(tbw__iid_uia2), (void **)&uia2))) {
+        TBW__COM(uia2, put_ConnectionTimeout, timeout_ms);
+        TBW__COM(uia2, put_TransactionTimeout, timeout_ms);
+        TBW__RELEASE(uia2);
     }
     cond = tbw__condition(uia, UIA_ClassNamePropertyId, L"Taskbar.TaskListButtonAutomationPeer");
     for (k = 0; k < sizeof ids / sizeof *ids; k++)
         cond = tbw__or(uia, cond, tbw__condition(uia, UIA_AutomationIdPropertyId, ids[k]));
-    if (!cond || FAILED(uia->lpVtbl->CreateCacheRequest(uia, &cache)) ||
-        FAILED(cache->lpVtbl->AddProperty(cache, UIA_BoundingRectanglePropertyId)) ||
-        FAILED(cache->lpVtbl->AddProperty(cache, UIA_AutomationIdPropertyId)))
+    if (!cond || FAILED(TBW__COM(uia, CreateCacheRequest, &cache)) ||
+        FAILED(TBW__COM(cache, AddProperty, UIA_BoundingRectanglePropertyId)) ||
+        FAILED(TBW__COM(cache, AddProperty, UIA_AutomationIdPropertyId)))
         goto fail;
     /* COM stays initialized for as long as the thread keeps the client. */
     tbw__uia = uia;
@@ -1050,11 +1135,11 @@ static int tbw__client(void)
 
 fail:
     if (cache)
-        cache->lpVtbl->Release(cache);
+        TBW__RELEASE(cache);
     if (cond)
-        cond->lpVtbl->Release(cond);
+        TBW__RELEASE(cond);
     if (uia)
-        uia->lpVtbl->Release(uia);
+        TBW__RELEASE(uia);
     if (SUCCEEDED(init))
         CoUninitialize();
     return 0;
@@ -1071,9 +1156,9 @@ int tbw_measure(const tbw_taskbar *bar, const tbw_snapshot *s, int32_t *tray_lef
     RECT b, r;
     int i, n = 0, ok = 0;
 
-    if (!tbw__client() || FAILED(tbw__uia->lpVtbl->ElementFromHandle(tbw__uia, bar->hwnd, &root)) || !root ||
-        FAILED(root->lpVtbl->FindAllBuildCache(root, TreeScope_Descendants, tbw__cond, tbw__cache, &all)) || !all ||
-        FAILED(all->lpVtbl->get_Length(all, &n)))
+    if (!tbw__client() || FAILED(TBW__COM(tbw__uia, ElementFromHandle, bar->hwnd, &root)) || !root ||
+        FAILED(TBW__COM(root, FindAllBuildCache, TreeScope_Descendants, tbw__cond, tbw__cache, &all)) || !all ||
+        FAILED(TBW__COM(all, get_Length, &n)))
         goto done;
 
     if (tbw_tray_left(bar, &fast))
@@ -1097,9 +1182,9 @@ int tbw_measure(const tbw_taskbar *bar, const tbw_snapshot *s, int32_t *tray_lef
 
 done:
     if (all)
-        all->lpVtbl->Release(all);
+        TBW__RELEASE(all);
     if (root)
-        root->lpVtbl->Release(root);
+        TBW__RELEASE(root);
     return ok;
 }
 

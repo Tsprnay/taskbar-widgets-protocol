@@ -1,4 +1,5 @@
-use std::cell::Cell;
+use std::cell::{Cell, RefCell};
+use std::collections::BTreeMap;
 use std::ffi::c_void;
 use std::io;
 use std::mem::{size_of, transmute_copy, zeroed};
@@ -240,10 +241,34 @@ fn alive(pid: u32, start: u64, handles: &mut Vec<Handle>) -> bool {
 /// A registered widget. Dropping it unregisters it.
 pub struct Widget {
     id: String,
-    root: Key,
-    key: Key,
+    root: RefCell<Key>,
+    key: RefCell<Key>,
     event: Handle,
     armed: Cell<bool>,
+    start: u64,
+    /// What `set_width` was given, to write again if the key is deleted.
+    widths: RefCell<BTreeMap<String, (u32, u32)>>,
+}
+
+fn open(id: &str) -> io::Result<(Key, Key)> {
+    let root = Key::create(HKEY_CURRENT_USER, ROOT)?;
+    let key = Key::create(root.0, &format!(r"Widgets\{id}"))?;
+    Ok((root, key))
+}
+
+fn announce(key: &Key, start: u64) -> io::Result<()> {
+    // Started first: a reader that sees the new Pid must also see its start time.
+    key.set("", "Started", REG_QWORD, start)?;
+    key.set("", "Pid", REG_DWORD, unsafe { GetCurrentProcessId() })
+}
+
+fn write_width(key: &Key, monitor: &str, want: u32, min: u32) -> io::Result<()> {
+    let sub = format!(r"Monitors\{monitor}");
+    if key.dword(&sub, "Want") == Some(want) && key.dword(&sub, "Min") == Some(min) {
+        return Ok(());
+    }
+    key.set(&sub, "Min", REG_DWORD, min)?;
+    key.set(&sub, "Want", REG_DWORD, want)
 }
 
 impl Widget {
@@ -255,24 +280,37 @@ impl Widget {
                 format!("invalid widget id {id:?}"),
             ));
         }
-        let root = Key::create(HKEY_CURRENT_USER, ROOT)?;
-        let key = Key::create(root.0, &format!(r"Widgets\{id}"))?;
+        let (root, key) = open(id)?;
         let event = unsafe { CreateEventW(null(), 0, 0, null()) };
         if event.is_null() {
             return Err(io::Error::last_os_error());
         }
         let event = Handle(event);
         let start = started(unsafe { GetCurrentProcess() }).ok_or_else(io::Error::last_os_error)?;
-        // Started first: a reader that sees the new Pid must also see its start time.
-        key.set("", "Started", REG_QWORD, start)?;
-        key.set("", "Pid", REG_DWORD, unsafe { GetCurrentProcessId() })?;
+        announce(&key, start)?;
         Ok(Widget {
             id: id.to_string(),
-            root,
-            key,
+            root: RefCell::new(root),
+            key: RefCell::new(key),
             event,
             armed: Cell::new(false),
+            start,
+            widths: RefCell::new(BTreeMap::new()),
         })
+    }
+
+    /// Registers again after someone deleted the widget's `Pid` or the whole key
+    /// (SPEC.md section 5).
+    fn restore(&self) -> io::Result<()> {
+        let (root, key) = open(&self.id)?;
+        announce(&key, self.start)?;
+        for (monitor, &(want, min)) in self.widths.borrow().iter() {
+            write_width(&key, monitor, want, min)?;
+        }
+        *self.root.borrow_mut() = root;
+        *self.key.borrow_mut() = key;
+        self.armed.set(false);
+        Ok(())
     }
 
     pub fn id(&self) -> &str {
@@ -284,18 +322,17 @@ impl Widget {
     pub fn set_width(&self, monitor: &str, want: u32, min: u32) -> io::Result<()> {
         let want = want.clamp(1, MAX_WIDTH);
         let min = min.clamp(1, want);
-        let sub = format!(r"Monitors\{monitor}");
-        if self.key.dword(&sub, "Want") == Some(want) && self.key.dword(&sub, "Min") == Some(min) {
-            return Ok(());
-        }
-        self.key.set(&sub, "Min", REG_DWORD, min)?;
-        self.key.set(&sub, "Want", REG_DWORD, want)
+        self.widths
+            .borrow_mut()
+            .insert(monitor.to_string(), (want, min));
+        write_width(&self.key.borrow(), monitor, want, min)
     }
 
     /// Takes the widget off `monitor`.
     pub fn remove_monitor(&self, monitor: &str) -> io::Result<()> {
+        self.widths.borrow_mut().remove(monitor);
         let sub = wide(&format!(r"Monitors\{monitor}"));
-        match unsafe { RegDeleteTreeW(self.key.0, sub.as_ptr()) } {
+        match unsafe { RegDeleteTreeW(self.key.borrow().0, sub.as_ptr()) } {
             ERROR_FILE_NOT_FOUND => Ok(()),
             status => check(status),
         }
@@ -305,9 +342,10 @@ impl Widget {
     /// Writes only what changed.
     pub fn set_space(&self, monitor: &str, space: u32, reserved: u32) -> io::Result<()> {
         let sub = format!(r"Monitors\{monitor}");
+        let root = self.root.borrow();
         for (name, value) in [("Reserved", reserved), ("Space", space)] {
-            if self.root.dword(&sub, name) != Some(value) {
-                self.root.set(&sub, name, REG_DWORD, value)?;
+            if root.dword(&sub, name) != Some(value) {
+                root.set(&sub, name, REG_DWORD, value)?;
             }
         }
         Ok(())
@@ -315,14 +353,18 @@ impl Widget {
 
     /// Reads the registry. Changes made after this call end the next [`Widget::wait`].
     pub fn snapshot(&self) -> Snapshot {
+        if self.key.borrow().dword("", "Pid").is_none() {
+            let _ = self.restore();
+        }
         if !self.armed.get() {
             let filter =
                 REG_NOTIFY_CHANGE_NAME | REG_NOTIFY_CHANGE_LAST_SET | REG_NOTIFY_THREAD_AGNOSTIC;
-            let status =
-                unsafe { RegNotifyChangeKeyValue(self.root.0, 1, filter, self.event.0, 1) };
+            let status = unsafe {
+                RegNotifyChangeKeyValue(self.root.borrow().0, 1, filter, self.event.0, 1)
+            };
             self.armed.set(status == ERROR_SUCCESS);
         }
-        read(&self.root)
+        read(&self.root.borrow())
     }
 
     /// Waits until the registry changes or a widget in `snapshot` exits. Returns false on
@@ -342,10 +384,11 @@ impl Widget {
 impl Drop for Widget {
     fn drop(&mut self) {
         // A newer copy of the same widget may have registered since.
-        if self.key.dword("", "Pid") == Some(unsafe { GetCurrentProcessId() }) {
+        let key = self.key.borrow();
+        if key.dword("", "Pid") == Some(unsafe { GetCurrentProcessId() }) {
             for name in ["Pid", "Started"] {
                 let name = wide(name);
-                unsafe { RegDeleteValueW(self.key.0, name.as_ptr()) };
+                unsafe { RegDeleteValueW(key.0, name.as_ptr()) };
             }
         }
     }

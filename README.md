@@ -65,8 +65,8 @@ Run this loop on a thread of its own: measuring waits for Explorer. A complete w
 ### C and C++
 
 Copy [`c/taskbar_widgets.h`](c/taskbar_widgets.h) into your project. It is a single-file
-library: define `TASKBAR_WIDGETS_IMPLEMENTATION` in one C file before including it. The
-same loop in C is at the top of the file.
+library: define `TASKBAR_WIDGETS_IMPLEMENTATION` in one C or C++ file before including it.
+The same loop in C is at the top of the file.
 
 ### Other languages
 

@@ -167,8 +167,9 @@ failure means it is not live.
    do this (for example Electron without a native module) MUST read the registry at least
    once a second instead.
 3. **Lay out.** On each change, read the registry and compute the layout of each monitor
-   (section 6). If it is the leader of a monitor, measure it (section 7). Move the window
-   to its place.
+   (section 6). If the widget's own `Pid` is missing, the user or a manager deleted it
+   or the whole key: open the keys again and repeat step 1 before laying out. If it is
+   the leader of a monitor, measure it (section 7). Move the window to its place.
 4. **Notice what the registry does not tell.** A widget that exits does not change the
    registry. A widget SHOULD wait on the process handles of the other live widgets along
    with the registry event, and MUST otherwise read again at least every 2 seconds. The

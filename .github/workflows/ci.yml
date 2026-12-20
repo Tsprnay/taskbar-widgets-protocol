@@ -54,7 +54,9 @@ jobs:
         shell: cmd
         run: |
           cl /nologo /W3 /WX /Fe:test_vectors.exe c\tests\test_vectors.c || exit /b 1
-          test_vectors.exe
+          test_vectors.exe || exit /b 1
+          cl /nologo /W3 /WX /TP /EHsc /Fe:test_vectors_cpp.exe c\tests\test_vectors.c || exit /b 1
+          test_vectors_cpp.exe
 
   c-mingw:
     runs-on: windows-latest
@@ -72,6 +74,8 @@ jobs:
         run: |
           gcc -std=c99 -Wall -Wextra -Werror -o test_vectors c/tests/test_vectors.c -luser32 -ladvapi32 -lole32 -loleaut32
           ./test_vectors
+          g++ -x c++ -std=c++11 -Wall -Wextra -Werror -o test_vectors_cpp c/tests/test_vectors.c -luser32 -ladvapi32 -lole32 -loleaut32
+          ./test_vectors_cpp
 
   c-portable:
     runs-on: ubuntu-latest
