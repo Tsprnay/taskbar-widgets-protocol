@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Toolchain
+        run: |
+          rustup toolchain install stable --profile minimal --component rustfmt,clippy
+          rustup default stable
+      - run: cargo fmt --check
+      - run: cargo clippy --all-targets -- -D warnings
+      - run: cargo test
+      - name: Example
+        if: runner.os == 'Windows'
+        run: cargo build --example minimal
+
+  rust-msrv:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+        working-directory: rust
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - name: Toolchain
+        run: rustup toolchain install 1.85 --profile minimal
+      - run: cargo +1.85 build --lib
+
+  c-msvc:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: python tools/vectors_to_c.py test-vectors c/tests/vectors.h
+      - uses: ilammy/msvc-dev-cmd@v1.13.0
+      - name: Build and test
+        shell: cmd
+        run: |
+          cl /nologo /W3 /WX /Fe:test_vectors.exe c\tests\test_vectors.c || exit /b 1
+          test_vectors.exe
+
+  c-mingw:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: msys2/setup-msys2@v2.35.0
+        with:
+          msystem: UCRT64
+          install: mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-python
+      - run: python tools/vectors_to_c.py test-vectors c/tests/vectors.h
+      - name: Build and test
+        run: |
+          gcc -std=c99 -Wall -Wextra -Werror -o test_vectors c/tests/test_vectors.c -luser32 -ladvapi32 -lole32 -loleaut32
+          ./test_vectors
+
+  c-portable:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - run: python3 tools/vectors_to_c.py test-vectors c/tests/vectors.h
+      - name: Build and test the layout without Windows
+        run: |
+          gcc -std=c99 -pedantic -Wall -Wextra -Werror -o test_vectors c/tests/test_vectors.c
+          ./test_vectors
+
+  manifests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: actions/setup-python@v7.1.0
+        with:
+          python-version: "3.13"
+      - run: pip install check-jsonschema==0.40.0
+      - run: check-jsonschema --check-metaschema schema/taskbar-widget.schema.json
+      - run: check-jsonschema --schemafile schema/taskbar-widget.schema.json examples/*.json
