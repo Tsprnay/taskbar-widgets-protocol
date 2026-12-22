@@ -355,9 +355,35 @@ Reserved = floor((tray - edge) * 96 / dpi)
 
 ### 7.4 When to measure
 
-The leader MUST measure again at least every 5 seconds, and SHOULD also measure when
-app windows are created or destroyed (`RegisterShellHookWindow`). It writes `Space` and
-`Reserved` only when they changed.
+A measure makes Explorer walk its whole taskbar, so the leader measures when something it
+depends on changed, and seldom otherwise. It MUST measure:
+
+- when it becomes the leader and has not measured the monitor yet;
+- when one of the things listed below changed;
+- once more, 1 second or a little later, after such a change, as Explorer animates its
+  buttons;
+- at least every 30 seconds in any case. Some changes give no other sign, such as an app
+  pinned to the taskbar or a longer label on a button.
+
+What a measure depends on:
+
+- the taskbar window, its rectangle and its DPI;
+- the left edge of the tray (section 7.1);
+- the process ids of the live widgets;
+- the windows that may have an app button: visible top-level windows without
+  `WS_EX_TOOLWINDOW` that have no owner or have `WS_EX_APPWINDOW`. For each, its monitor
+  and whether it is cloaked;
+- the windows that may count as foreign (section 7.3): visible children of the taskbar
+  window and topmost windows, within the taskbar's rectangle, of other processes than the
+  taskbar's and the live widgets'. For each, its rectangle and whether it is cloaked.
+
+The leader SHOULD check these once a second, and MUST at least every 5 seconds. Where
+only UI Automation finds the tray, it can keep the tray element of the last measure and
+read its `CurrentBoundingRectangle`, which is one call instead of a search. A leader MAY
+skip all this and measure at least every 5 seconds instead.
+
+After a measure that failed, the leader SHOULD try again a second later. It writes `Space`
+and `Reserved` only when they changed.
 
 ## 8. Compatibility
 

@@ -4,7 +4,7 @@ use std::ffi::c_void;
 use std::io;
 use std::mem::{size_of, transmute_copy, zeroed};
 use std::ptr::{null, null_mut};
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 use windows_sys::Win32::Devices::Display::*;
 use windows_sys::Win32::Foundation::*;
@@ -544,6 +544,12 @@ pub struct Taskbar {
     monitor: String,
 }
 
+/// How long the leader goes without measuring when nothing seems to change (SPEC.md
+/// section 7.4).
+const REFRESH: Duration = Duration::from_secs(30);
+/// Explorer animates new buttons in; a change is measured once more after this.
+const SETTLE: Duration = Duration::from_secs(1);
+
 /// What the leader measures, see [`Taskbar::measure`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Measure {
@@ -647,6 +653,81 @@ impl Taskbar {
         })
     }
 
+    /// A cheap summary of what [`Taskbar::measure`] depends on: the taskbar, its DPI and
+    /// tray, the windows that may have a button on it and the windows that may stand by the
+    /// tray (SPEC.md section 7.4). Takes microseconds. Where only UI Automation finds the
+    /// tray, it asks Explorer where the tray found by the last measure on this thread is now,
+    /// so the same threads may call it as [`Taskbar::measure`].
+    pub fn fingerprint(&self, snapshot: &Snapshot) -> u64 {
+        let bar = self.hwnd();
+        let mut b: RECT = unsafe { zeroed() };
+        unsafe { GetWindowRect(bar, &mut b) };
+        let tray = self
+            .tray_left()
+            .or_else(|| uia::tray_rect(bar).map(|r| r.left));
+        let mut h = mix(self.hwnd as u64);
+        for v in [
+            rect_bits(&b),
+            u64::from(self.dpi()),
+            tray.map_or(u64::MAX, |t| u64::from(t as u32)),
+        ] {
+            h = mix(h ^ v);
+        }
+        for &pid in &snapshot.pids {
+            h = h.wrapping_add(mix(u64::from(pid) | 1 << 40));
+        }
+        let explorer = process(bar);
+        // Order-independent: windows that only change places in the Z order do not count.
+        let mut each = |w: HWND, child: bool| {
+            if unsafe { IsWindowVisible(w) } == 0 {
+                return;
+            }
+            let ex = unsafe { GetWindowLongW(w, GWL_EXSTYLE) } as u32;
+            let mut one = mix(w as u64 ^ u64::from(cloaked(w)) << 63);
+            let mut counts = false;
+            if child || ex & WS_EX_TOPMOST != 0 {
+                let pid = process(w);
+                let mut r: RECT = unsafe { zeroed() };
+                unsafe { GetWindowRect(w, &mut r) };
+                let inside = r.left >= b.left
+                    && r.right <= b.right
+                    && r.top >= b.top
+                    && r.bottom <= b.bottom;
+                if inside && pid != explorer && !snapshot.pids.contains(&pid) {
+                    one = mix(one ^ rect_bits(&r));
+                    counts = true;
+                }
+            }
+            if !child
+                && ex & WS_EX_TOOLWINDOW == 0
+                && (unsafe { GetWindow(w, GW_OWNER) }.is_null() || ex & WS_EX_APPWINDOW != 0)
+            {
+                let monitor = unsafe { MonitorFromWindow(w, MONITOR_DEFAULTTONULL) };
+                one = mix(one ^ monitor as u64);
+                counts = true;
+            }
+            if counts {
+                h = h.wrapping_add(one);
+            }
+        };
+        unsafe {
+            let mut w = GetWindow(bar, GW_CHILD);
+            while !w.is_null() {
+                each(w, true);
+                w = GetWindow(w, GW_HWNDNEXT);
+            }
+            let mut w = GetTopWindow(null_mut());
+            for _ in 0..10_000 {
+                if w.is_null() {
+                    break;
+                }
+                each(w, false);
+                w = GetWindow(w, GW_HWNDNEXT);
+            }
+        }
+        h
+    }
+
     /// Where `slot` goes, in screen coordinates. A window inside the taskbar converts them
     /// with `MapWindowPoints`.
     pub fn rect(&self, tray_left: i32, slot: &Slot) -> RECT {
@@ -659,6 +740,57 @@ impl Taskbar {
             right,
             bottom: bar.bottom,
         }
+    }
+}
+
+fn mix(mut x: u64) -> u64 {
+    x ^= x >> 33;
+    x = x.wrapping_mul(0xff51_afd7_ed55_8ccd);
+    x ^= x >> 33;
+    x = x.wrapping_mul(0xc4ce_b9fe_1a85_ec53);
+    x ^ (x >> 33)
+}
+
+fn rect_bits(r: &RECT) -> u64 {
+    let lr = u64::from(r.left as u32) << 32 | u64::from(r.right as u32);
+    let tb = u64::from(r.top as u32) << 32 | u64::from(r.bottom as u32);
+    lr ^ mix(tb)
+}
+
+/// Measures one taskbar for the leader when needed (SPEC.md section 7.4) and keeps the
+/// result. Keep one for each taskbar, on the thread that measures.
+#[derive(Debug, Default)]
+pub struct Measurer {
+    last: Option<Measure>,
+    fingerprint: u64,
+    at: Option<Instant>,
+    again: bool,
+}
+
+impl Measurer {
+    /// Measures `bar` when what the measure depends on changed, a second after such a
+    /// change, and at least every 30 seconds. Returns the latest result.
+    pub fn update(&mut self, bar: &Taskbar, snapshot: &Snapshot) -> Option<Measure> {
+        let fingerprint = bar.fingerprint(snapshot);
+        let changed = fingerprint != self.fingerprint;
+        if due(self.at.map(|at| at.elapsed()), changed, self.again) {
+            let measure = bar.measure(snapshot);
+            // Taken again: measuring finds the tray where only UI Automation does, and
+            // something may have changed meanwhile.
+            self.fingerprint = bar.fingerprint(snapshot);
+            self.again = changed || measure.is_none() || self.fingerprint != fingerprint;
+            self.last = measure.or(self.last);
+            self.at = Some(Instant::now());
+        }
+        self.last
+    }
+}
+
+/// Whether the leader measures now; `since` is the time since the last measure.
+fn due(since: Option<Duration>, changed: bool, again: bool) -> bool {
+    match since {
+        None => true,
+        Some(t) => changed || t >= REFRESH || (again && t >= SETTLE),
     }
 }
 
@@ -859,6 +991,10 @@ mod uia {
         // Clippy asks for the const block that is already there.
         #[allow(clippy::missing_const_for_thread_local)]
         static CLIENT: RefCell<Option<Client>> = const { RefCell::new(None) };
+        // The leftmost tray element the last search found on each taskbar. Reading where it
+        // is now costs one call, a search costs thousands.
+        #[allow(clippy::missing_const_for_thread_local)]
+        static TRAYS: RefCell<Vec<(isize, Com)>> = const { RefCell::new(Vec::new()) };
     }
 
     unsafe fn client() -> Option<Client> {
@@ -898,6 +1034,22 @@ mod uia {
         }
     }
 
+    /// Where the tray element the last search on this thread found on `bar` is now.
+    pub fn tray_rect(bar: HWND) -> Option<RECT> {
+        TRAYS.with(|trays| {
+            let mut trays = trays.borrow_mut();
+            let i = trays.iter().position(|(b, _)| *b == bar as isize)?;
+            let mut rect: RECT = unsafe { zeroed() };
+            let e = &trays[i].1;
+            if unsafe { e.slot::<GetRect>(43)(e.0, &mut rect) } < 0 || rect.right <= rect.left {
+                // Gone with the element: the next search finds the tray again.
+                trays.swap_remove(i);
+                return None;
+            }
+            Some(rect)
+        })
+    }
+
     pub fn parts(bar: HWND) -> Option<Vec<Part>> {
         CLIENT.with(|client| {
             let mut client = client.borrow_mut();
@@ -922,6 +1074,7 @@ mod uia {
                 return None;
             }
             let mut out = Vec::new();
+            let mut leftmost: Option<(i32, Com)> = None;
             for i in 0..n {
                 let mut p = null_mut();
                 let Some(e) = com(all.slot::<Element>(4)(all.0, i, &mut p), p) else {
@@ -944,8 +1097,34 @@ mod uia {
                         SysStringLen(id.0) as usize,
                     )) == TRAY_ICON;
                 out.push(Part { tray, rect });
+                if tray && leftmost.as_ref().is_none_or(|(left, _)| rect.left < *left) {
+                    leftmost = Some((rect.left, e));
+                }
             }
+            TRAYS.with(|trays| {
+                let mut trays = trays.borrow_mut();
+                trays.retain(|(b, _)| *b != bar as isize && IsWindow(*b as HWND) != 0);
+                if let Some((_, e)) = leftmost {
+                    trays.push((bar as isize, e));
+                }
+            });
             Some(out)
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn when_to_measure() {
+        let s = Duration::from_secs;
+        assert!(due(None, false, false));
+        assert!(!due(Some(s(29)), false, false));
+        assert!(due(Some(s(30)), false, false));
+        assert!(due(Some(Duration::ZERO), true, false));
+        assert!(!due(Some(Duration::from_millis(500)), false, true));
+        assert!(due(Some(s(1)), false, true));
     }
 }

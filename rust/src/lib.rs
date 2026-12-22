@@ -4,7 +4,7 @@
 //! Each widget registers with [`Widget::register`], publishes its width on each monitor
 //! with [`Widget::set_width`], and on every change reads a [`Snapshot`] and moves to the
 //! place the layout gives it. The first live widget on a monitor is its leader: it measures
-//! the free space with [`Taskbar::measure`] and publishes it with [`Widget::set_space`].
+//! the free space with a [`Measurer`] and publishes it with [`Widget::set_space`].
 //!
 //! The layout itself is in [`layout`] and builds on any OS.
 //!
@@ -17,7 +17,7 @@ mod windows;
 
 pub use layout::{Layout, Place, Slot};
 #[cfg(windows)]
-pub use windows::{Measure, Snapshot, Taskbar, Widget, monitor_name};
+pub use windows::{Measure, Measurer, Snapshot, Taskbar, Widget, monitor_name};
 
 /// Registry key of protocol v1, under `HKEY_CURRENT_USER`.
 pub const ROOT: &str = r"Software\TaskbarWidgets\v1";

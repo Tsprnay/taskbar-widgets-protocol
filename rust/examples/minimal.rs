@@ -13,7 +13,7 @@ mod widget {
     use std::ptr::{null, null_mut};
     use std::sync::{Mutex, atomic::AtomicBool, atomic::Ordering};
     use std::time::Duration;
-    use taskbar_widgets::{Place, Slot, Taskbar, Widget, layout::GAP};
+    use taskbar_widgets::{Measurer, Place, Slot, Taskbar, Widget, layout::GAP};
     use windows_sys::Win32::Foundation::*;
     use windows_sys::Win32::Graphics::Gdi::*;
     use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -60,13 +60,12 @@ mod widget {
                 null_mut(),
                 instance,
                 null(),
-            )
+            ) as isize
         };
-        if hwnd.is_null() {
+        if hwnd == 0 {
             return;
         }
-        let target = hwnd as isize;
-        let worker = std::thread::spawn(move || follow(bar, target));
+        let worker = std::thread::spawn(move || follow(bar, hwnd));
         unsafe {
             let mut msg: MSG = std::mem::zeroed();
             while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
@@ -84,12 +83,13 @@ mod widget {
         };
         let monitor = bar.monitor();
         let _ = widget.set_width(monitor, WANT, MIN);
+        let mut measurer = Measurer::default();
         while !STOP.load(Ordering::Relaxed) {
             let snapshot = widget.snapshot();
             let layout = snapshot.layout(monitor);
             let mut tray_left = bar.tray_left();
             if layout.is_leader(ID) || tray_left.is_none() {
-                if let Some(m) = bar.measure(&snapshot) {
+                if let Some(m) = measurer.update(&bar, &snapshot) {
                     tray_left = Some(m.tray_left);
                     if layout.is_leader(ID) {
                         let _ = widget.set_space(monitor, m.space, m.reserved);
@@ -109,7 +109,7 @@ mod widget {
             *PLACE.lock().unwrap() = slot.zip(tray_left).map(|(s, t)| bar.rect(t, &s));
             unsafe { PostMessageW(hwnd as HWND, WM_APP, 0, 0) };
             // The tray and the app buttons move without telling anyone: look again soon.
-            widget.wait(&snapshot, Duration::from_secs(2));
+            widget.wait(&snapshot, Duration::from_secs(1));
         }
     }
 

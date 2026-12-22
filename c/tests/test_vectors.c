@@ -126,12 +126,25 @@ static void names(void)
     key(longest, longest + 45);
 }
 
+#ifdef _WIN32
+static void when_to_measure(void)
+{
+    if (!tbw__due(0, 0, 0, 0) || !tbw__due(1, 0, 1, 0) || !tbw__due(1, 30000, 0, 0) || !tbw__due(1, 1000, 0, 1))
+        fail("measure", "due");
+    if (tbw__due(1, 29000, 0, 0) || tbw__due(1, 500, 0, 1))
+        fail("measure", "not due");
+}
+#endif
+
 int main(void)
 {
     size_t i, n = sizeof vectors / sizeof *vectors;
     for (i = 0; i < n; i++)
         run(&vectors[i]);
     names();
+#ifdef _WIN32
+    when_to_measure();
+#endif
     printf("%d vectors, %d failures\n", (int)n, failures);
     return failures != 0;
 }

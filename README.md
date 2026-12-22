@@ -37,16 +37,17 @@ taskbar-widgets = "1"
 
 ```rust
 use std::time::Duration;
-use taskbar_widgets::{Place, Taskbar, Widget};
+use taskbar_widgets::{Measurer, Place, Taskbar, Widget};
 
 let bar = Taskbar::main().unwrap();
 let widget = Widget::register("author.name")?;
 widget.set_width(bar.monitor(), 160, 48)?;
+let mut measurer = Measurer::default();
 loop {
     let snapshot = widget.snapshot();
     let layout = snapshot.layout(bar.monitor());
     if layout.is_leader(widget.id()) {
-        if let Some(m) = bar.measure(&snapshot) {
+        if let Some(m) = measurer.update(&bar, &snapshot) {
             widget.set_space(bar.monitor(), m.space, m.reserved)?;
         }
     }
@@ -54,7 +55,7 @@ loop {
         let rect = bar.rect(tray, &slot);
         // Move the window to rect.
     }
-    widget.wait(&snapshot, Duration::from_secs(2));
+    widget.wait(&snapshot, Duration::from_secs(1));
 }
 ```
 
