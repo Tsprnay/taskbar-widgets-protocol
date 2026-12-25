@@ -86,6 +86,7 @@ so that managers and catalogs can show and install your widget. Its schema is in
 | Widget | Author |
 | --- | --- |
 | [Barograph](https://github.com/Tsprnay/barograph) | Tsprnay |
+| [BatTray](https://github.com/MertBak/battray) | MertBak |
 
 To add yours, open a pull request that adds a line here.
 
