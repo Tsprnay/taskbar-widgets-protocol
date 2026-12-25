@@ -87,6 +87,7 @@ so that managers and catalogs can show and install your widget. Its schema is in
 | --- | --- |
 | [Barograph](https://github.com/Tsprnay/barograph) | Tsprnay |
 | [BatTray](https://github.com/MertBak/battray) | MertBak |
+| [AirPods Native](https://github.com/Gumko/airpods-native-win) | Gumko |
 
 To add yours, open a pull request that adds a line here.
 
