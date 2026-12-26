@@ -24,6 +24,9 @@ and no extra program has to run.
   enough.
 - The user, or a manager program, sets the order and hides widgets in the same key.
 
+All of this also runs when there is only one widget. The check once a second is light; the
+full measuring runs only when something changed, or every 30 seconds.
+
 A widget that crashes is noticed by its dead process. The details are in [SPEC.md](SPEC.md).
 
 ## Support it in your widget
